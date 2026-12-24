@@ -1,6 +1,6 @@
 # Classic Dragon Breath
 
-A Minecraft 1.20.1 (Forge) addon that brings the 1.12.2 RLCraft dragon breath back to Ice and Fire.
+A Minecraft 1.20.1 (Forge) addon that brings the classic 1.12.2 dragon breath back to Ice and Fire.
 It is an unofficial addon, not affiliated with the Ice and Fire authors or the RLCraft team.
 
 ## What it does
