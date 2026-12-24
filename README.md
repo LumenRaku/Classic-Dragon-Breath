@@ -1,6 +1,6 @@
 # Classic Dragon Breath
 
-A Minecraft 1.20.1 (Forge) addon that brings the classic 1.12.2 dragon breath back to Ice and Fire.
+A Minecraft 1.20.1 (Forge) addon that brings the classic projectile dragon breath of 1.12.2 RLCraft back to Ice and Fire.
 It is an unofficial addon, not affiliated with the Ice and Fire authors or the RLCraft team.
 
 ## What it does
@@ -9,7 +9,7 @@ In 1.20.1, dragons stop in place and fire a continuous beam that breaks blocks a
 With this mod they fire a rapid stream of breath projectiles instead, keep moving while they do it,
 and only change the blocks where a projectile hits.
 
-- Projectile breath for fire, ice and lightning dragons and the Black Frost Dragon, wild or ridden
+- Projectile breath for fire, ice and lightning dragons and the Black Frost Dragon (RLCraft Modern only), wild or ridden
 - 1.12.2 rules for charred, frozen and crackled blocks
 - 1.12.2-style charge attacks
 - 1.12.2 particles, lightning and sounds
