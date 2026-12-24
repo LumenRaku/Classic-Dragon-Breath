@@ -1,0 +1,134 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
+}
+
+// -Piaf=official runs the same classes on the official Ice and Fire: Dragons. Default: RLCraft Modern.
+def iafOfficial = findProperty('iaf') == 'official'
+def gameTestDir = iafOfficial ? 'run/gametest-official' : 'run/gametest'
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            // Ice and Fire is deobfuscated in development, so refmaps need remapping.
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            property 'forge.enabledGameTestNamespaces', mod_id
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {}
+        server { args '--nogui' }
+        // Tests run in their own folder with a fresh world, so dragons from the last run cannot interfere.
+        gameTestServer {
+            workingDirectory project.file(gameTestDir)
+        }
+    }
+}
+
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst {
+        delete file("${gameTestDir}/world")
+        // Tests need a flat world, or they would run inside stone.
+        def props = file("${gameTestDir}/server.properties")
+        props.parentFile.mkdirs()
+        props.text = 'level-type=minecraft\\:flat\n'
+    }
+}
+
+// Mixin (lumenraku.classicdragonbreath.mixin)
+mixin {
+    add sourceSets.main, 'classicdragonbreath.refmap.json'
+    config 'classicdragonbreath.mixins.json'
+}
+
+repositories {
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+    // The official jar is not included. Download iceandfire-2.1.13-1.20.1-beta-5.jar from CurseForge
+    // and save it as libs/iceandfire-official-2.1.13-beta-5.jar to use -Piaf=official.
+    flatDir {
+        dirs 'libs'
+        content { includeGroup 'local' }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    // Ice and Fire: RLCraft Modern 2.8.10 and its dependency Citadel, for development only.
+    // Always compiles against RLCraft Modern. The official mod can only be swapped in at runtime.
+    compileOnly fg.deobf("curse.maven:ice-and-fire-rlcraft-modern-1645229:${iceandfire_file_id}")
+    if (iafOfficial) {
+        runtimeOnly fg.deobf('local:iceandfire-official:2.1.13-beta-5')
+    } else {
+        runtimeOnly fg.deobf("curse.maven:ice-and-fire-rlcraft-modern-1645229:${iceandfire_file_id}")
+    }
+    implementation fg.deobf("curse.maven:citadel-331936:${citadel_file_id}")
+    // Ice and Fire loads Curios classes in its constructor, so development runs need Curios.
+    runtimeOnly fg.deobf("curse.maven:curios-309927:${curios_file_id}")
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [mod_id: mod_id, mod_version: mod_version]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    // Game tests run from compiled classes, so the release jar does not need them.
+    exclude "${mod_group_id.replace('.', '/')}/test/**"
+    // The test structure is not needed either.
+    exclude "data/${mod_id}/structures/platform.nbt"
+    includeEmptyDirs = false
+    from('LICENSE')
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'MixinConfigs'            : 'classicdragonbreath.mixins.json'
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

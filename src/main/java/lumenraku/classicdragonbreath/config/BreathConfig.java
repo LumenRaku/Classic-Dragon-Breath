@@ -1,0 +1,94 @@
+package lumenraku.classicdragonbreath.config;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+
+/** Mod config (config/classicdragonbreath-common.toml). Defaults are the 1.12.2 RLCraft (Ice and Fire 2.2.9) values. */
+public final class BreathConfig {
+    public static final ForgeConfigSpec SPEC;
+
+    public static final ForgeConfigSpec.BooleanValue ENABLED;
+    public static final ForgeConfigSpec.DoubleValue FIRE_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue ICE_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue EXPLOSION_POWER_PER_STAGE;
+    public static final ForgeConfigSpec.IntValue FIRE_INTERVAL_TICKS;
+    public static final ForgeConfigSpec.IntValue PROJECTILE_LIFETIME_TICKS;
+    public static final ForgeConfigSpec.EnumValue<BreathRenderStyle> RENDER_STYLE;
+    public static final ForgeConfigSpec.BooleanValue BLAST_HURTS_ENTITIES;
+    public static final ForgeConfigSpec.BooleanValue CLASSIC_BLOCK_RULES;
+    public static final ForgeConfigSpec.BooleanValue CHARGE_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue CLASSIC_WEAPON_LIGHTNING;
+
+    public static final ForgeConfigSpec.DoubleValue OFFICIAL_ICE_BLAST_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue OFFICIAL_LIGHTNING_BLAST_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue OFFICIAL_CHARGE_BLAST_DAMAGE;
+    public static final ForgeConfigSpec.BooleanValue OFFICIAL_LIGHTNING_KNOCKBACK;
+    public static final ForgeConfigSpec.BooleanValue OFFICIAL_BLOCKS_REVERT;
+
+    static {
+        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+        b.push("breath");
+        ENABLED = b.comment("true: fire, ice and lightning dragons shoot 1.12.2-style breath projectiles.",
+                        "false: use Ice and Fire's own beam breath.")
+                .define("enabled", true);
+        FIRE_DAMAGE = b.comment("Damage of a direct hit from a fire breath projectile (same for every dragon stage).")
+                .defineInRange("fireBreathDamage", 3.0D, 0.0D, 1000.0D);
+        ICE_DAMAGE = b.comment("Damage of a direct hit from an ice breath projectile (same for every dragon stage).")
+                .defineInRange("iceBreathDamage", 3.0D, 0.0D, 1000.0D);
+        EXPLOSION_POWER_PER_STAGE = b.comment("Blast power where a projectile hits = dragon stage x this value. Higher values char or freeze a wider area.")
+                .defineInRange("explosionPowerPerStage", 2.5D, 0.0D, 20.0D);
+        FIRE_INTERVAL_TICKS = b.comment("Ticks between projectiles while breathing (20 ticks = 1 second).")
+                .defineInRange("fireIntervalTicks", 3, 1, 40);
+        PROJECTILE_LIFETIME_TICKS = b.comment("Ticks before a projectile that hits nothing disappears.")
+                .defineInRange("projectileLifetimeTicks", 160, 20, 1200);
+        RENDER_STYLE = b.comment("Particles of fire and ice breath in flight. Lightning always uses the 1.12.2 look.",
+                        "CLASSIC: 1.12.2 look. Shrinking vanilla flames, rising snowflakes and a smoke trail.",
+                        "MODERN: Ice and Fire 1.20 dragon flame and frost particles, scaled with the projectile. Ice leaves a snowflake trail.",
+                        "Visual only. Damage, speed and block changes stay the same.")
+                .defineEnum("renderStyle", BreathRenderStyle.CLASSIC);
+        BLAST_HURTS_ENTITIES = b.comment("true: ice and lightning breath blasts also hurt nearby entities, as in 1.12.2 (radius = blast power x 2).",
+                        "Ice freezes and lightning knocks back. Damage uses the Ice/Lightning Dragon Explosion Damage options of Ice and Fire,",
+                        "or the [official] section below with the official Ice and Fire: Dragons.",
+                        "Fire breath blasts never hurt entities in 1.12.2, so this does not affect them.",
+                        "false: blasts only change blocks, and only direct hits deal damage.")
+                .define("blastHurtsEntities", true);
+        CLASSIC_BLOCK_RULES = b.comment("true: breath blasts change blocks by the 1.12.2 rules (all stone and wood blocks are affected, leaves are destroyed,",
+                        "fire and lightning remove water, lightning also changes sand).",
+                        "false: Ice and Fire 1.20 rules (only basic stones, logs and planks change; flowers, crops and snow layers are removed).")
+                .define("classicBlockRules", true);
+        b.pop();
+        b.push("charge");
+        CHARGE_ENABLED = b.comment("true: dragon charge attacks work as in 1.12.2 (speed, a breath blast and a block-breaking charge explosion).",
+                        "false: use Ice and Fire's own charge attacks.")
+                .define("enabled", true);
+        b.pop();
+        b.push("lightning");
+        CLASSIC_WEAPON_LIGHTNING = b.comment("true: chain lightning from lightning dragon weapons, arrows and armor uses the 1.12.2 look and sound.",
+                        "false: use Ice and Fire's own chain lightning look and sound. Damage is the same either way.")
+                .define("classicWeaponLightning", true);
+        b.pop();
+        b.comment("Only used with the official Ice and Fire: Dragons.",
+                "Ice and Fire: RLCraft Modern has its own options for these in iceandfire-common.toml.")
+                .push("official");
+        OFFICIAL_ICE_BLAST_DAMAGE = b.comment("Damage multiplier of ice breath blasts (1.12.2 default: 7).")
+                .defineInRange("iceExplosionDamage", 7.0D, 0.0D, 1000.0D);
+        OFFICIAL_LIGHTNING_BLAST_DAMAGE = b.comment("Damage multiplier of lightning breath blasts (1.12.2 default: 7).")
+                .defineInRange("lightningExplosionDamage", 7.0D, 0.0D, 1000.0D);
+        OFFICIAL_CHARGE_BLAST_DAMAGE = b.comment("Damage multiplier of charge explosions (1.12.2 default: 7).")
+                .defineInRange("chargeExplosionDamage", 7.0D, 0.0D, 1000.0D);
+        OFFICIAL_LIGHTNING_KNOCKBACK = b.comment("Whether lightning breath blasts knock entities back.")
+                .define("lightningKnockback", true);
+        OFFICIAL_BLOCKS_REVERT = b.comment("Whether charred, frozen and crackled blocks turn back over time (when classicBlockRules is true).")
+                .define("affectedBlocksRevert", true);
+        b.pop();
+        SPEC = b.build();
+    }
+
+    /** Particle style of fire and ice breath. */
+    public enum BreathRenderStyle {
+        CLASSIC,
+        MODERN
+    }
+
+    private BreathConfig() {
+    }
+}

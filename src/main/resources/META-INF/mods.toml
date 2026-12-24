@@ -1,0 +1,37 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="GPL-3.0-or-later"
+
+[[mods]]
+modId="classicdragonbreath"
+version="${mod_version}"
+displayName="Classic Dragon Breath"
+authors="LumenRaku"
+credits="Ice and Fire by Alexthe666. 1.12.2 breath and explosion code from Ice and Fire: RLCraft Edition (KotlinDev and contributors, GPL-3.0). Built on Ice and Fire: RLCraft Modern 1.20.1 port by S-Leader."
+description='''
+Addon for Ice and Fire: RLCraft Modern and the official Ice and Fire: Dragons.
+Brings back the 1.12.2 RLCraft dragon breath: fire, ice and lightning dragons shoot breath projectiles that explode where they hit.
+
+Developed with the help of AI coding tools.
+'''
+
+[[dependencies.classicdragonbreath]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.classicdragonbreath]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.20.2)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.classicdragonbreath]]
+    modId="iceandfire"
+    mandatory=true
+    versionRange="[2.1.13-1.20.1,2.1.14),[2.8.10,)"
+    ordering="AFTER"
+    side="BOTH"

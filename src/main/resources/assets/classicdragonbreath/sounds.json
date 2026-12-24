@@ -1,0 +1,27 @@
+{
+  "firedragon_breath": {
+    "category": "neutral",
+    "subtitle": "iceandfire.sound.subtitle.firedragon_breath",
+    "sounds": ["classicdragonbreath:firedragon_breath"]
+  },
+  "icedragon_breath": {
+    "category": "neutral",
+    "subtitle": "iceandfire.sound.subtitle.icedragon_breath",
+    "sounds": ["classicdragonbreath:icedragon_breath"]
+  },
+  "lightningdragon_breath": {
+    "category": "neutral",
+    "subtitle": "iceandfire.sound.subtitle.lightningdragon_breath",
+    "sounds": ["classicdragonbreath:lightningdragon_breath"]
+  },
+  "lightning_strike": {
+    "category": "neutral",
+    "sounds": [
+      "classicdragonbreath:lightning_strike_0",
+      "classicdragonbreath:lightning_strike_1",
+      "classicdragonbreath:lightning_strike_2",
+      "classicdragonbreath:lightning_strike_3",
+      "classicdragonbreath:lightning_strike_4"
+    ]
+  }
+}

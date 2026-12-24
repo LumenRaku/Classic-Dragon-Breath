@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "lumenraku.classicdragonbreath.mixin",
+  "plugin": "lumenraku.classicdragonbreath.mixin.MixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "classicdragonbreath.refmap.json",
+  "mixins": ["FireDragonBreathMixin", "IceDragonBreathMixin", "LightningDragonBreathMixin", "ScorchBreathMixin", "DragonChargeMixin", "ChainLightningSoundMixin"],
+  "client": ["ChainLightningRenderMixin"],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
