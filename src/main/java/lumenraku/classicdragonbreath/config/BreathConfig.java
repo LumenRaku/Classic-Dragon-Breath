@@ -26,58 +26,70 @@ public final class BreathConfig {
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
-        b.push("breath");
-        ENABLED = b.comment("true: fire, ice and lightning dragons shoot 1.12.2-style breath projectiles.",
+        b.comment("Every option starts with the Ice and Fire version it works with:",
+                "[Both]                 Ice and Fire: RLCraft Modern and the official Ice and Fire: Dragons",
+                "[RLCraft Modern only]  no effect with the official Ice and Fire: Dragons",
+                "[Official only]        no effect with Ice and Fire: RLCraft Modern")
+                .push("breath");
+        ENABLED = b.comment("[Both] true: fire, ice and lightning dragons shoot 1.12.2-style breath projectiles.",
                         "false: use Ice and Fire's own beam breath.")
                 .define("enabled", true);
-        FIRE_DAMAGE = b.comment("Damage of a direct hit from a fire breath projectile (same for every dragon stage).")
+        FIRE_DAMAGE = b.comment("[Both] Damage of a direct hit from a fire breath projectile (same for every dragon stage).")
                 .defineInRange("fireBreathDamage", 3.0D, 0.0D, 1000.0D);
-        ICE_DAMAGE = b.comment("Damage of a direct hit from an ice breath projectile (same for every dragon stage).")
+        ICE_DAMAGE = b.comment("[Both] Damage of a direct hit from an ice breath projectile (same for every dragon stage).")
                 .defineInRange("iceBreathDamage", 3.0D, 0.0D, 1000.0D);
-        EXPLOSION_POWER_PER_STAGE = b.comment("Blast power where a projectile hits = dragon stage x this value. Higher values char or freeze a wider area.")
+        EXPLOSION_POWER_PER_STAGE = b.comment("[Both] Blast power where a projectile hits = dragon stage x this value. Higher values char or freeze a wider area.")
                 .defineInRange("explosionPowerPerStage", 2.5D, 0.0D, 20.0D);
-        FIRE_INTERVAL_TICKS = b.comment("Ticks between projectiles while breathing (20 ticks = 1 second).")
+        FIRE_INTERVAL_TICKS = b.comment("[Both] Ticks between projectiles while breathing (20 ticks = 1 second).")
                 .defineInRange("fireIntervalTicks", 3, 1, 40);
-        PROJECTILE_LIFETIME_TICKS = b.comment("Ticks before a projectile that hits nothing disappears.")
+        PROJECTILE_LIFETIME_TICKS = b.comment("[Both] Ticks before a projectile that hits nothing disappears.")
                 .defineInRange("projectileLifetimeTicks", 160, 20, 1200);
-        RENDER_STYLE = b.comment("Particles of fire and ice breath in flight. Lightning always uses the 1.12.2 look.",
+        RENDER_STYLE = b.comment("[Both] Particles of fire and ice breath in flight. Lightning always uses the 1.12.2 look.",
                         "CLASSIC: 1.12.2 look. Shrinking vanilla flames, rising snowflakes and a smoke trail.",
                         "MODERN: Ice and Fire 1.20 dragon flame and frost particles, scaled with the projectile. Ice leaves a snowflake trail.",
+                        "CLASSIC and MODERN are only particle looks. MODERN does not mean Ice and Fire: RLCraft Modern.",
                         "Visual only. Damage, speed and block changes stay the same.")
                 .defineEnum("renderStyle", BreathRenderStyle.CLASSIC);
-        BLAST_HURTS_ENTITIES = b.comment("true: ice and lightning breath blasts also hurt nearby entities, as in 1.12.2 (radius = blast power x 2).",
-                        "Ice freezes and lightning knocks back. Damage uses the Ice/Lightning Dragon Explosion Damage options of Ice and Fire,",
-                        "or the [official] section below with the official Ice and Fire: Dragons.",
+        BLAST_HURTS_ENTITIES = b.comment("[Both] true: ice and lightning breath blasts also hurt nearby entities, as in 1.12.2 (radius = blast power x 2).",
+                        "Ice freezes and lightning knocks back. Where to change the damage:",
+                        "  RLCraft Modern: Ice/Lightning Dragon Explosion Damage in iceandfire-common.toml",
+                        "  Official: the [official] section below",
                         "Fire breath blasts never hurt entities in 1.12.2, so this does not affect them.",
                         "false: blasts only change blocks, and only direct hits deal damage.")
                 .define("blastHurtsEntities", true);
-        CLASSIC_BLOCK_RULES = b.comment("true: breath blasts change blocks by the 1.12.2 rules (all stone and wood blocks are affected, leaves are destroyed,",
-                        "fire and lightning remove water, lightning also changes sand).",
+        CLASSIC_BLOCK_RULES = b.comment("[Both] true: breath blasts change blocks by the 1.12.2 rules (all stone and wood blocks are affected, leaves are destroyed,",
+                        "fire and lightning remove water, lightning also turns sand into fulgurite, with RLCraft Modern only).",
                         "false: Ice and Fire 1.20 rules (only basic stones, logs and planks change; flowers, crops and snow layers are removed).")
                 .define("classicBlockRules", true);
         b.pop();
         b.push("charge");
-        CHARGE_ENABLED = b.comment("true: dragon charge attacks work as in 1.12.2 (speed, a breath blast and a block-breaking charge explosion).",
+        CHARGE_ENABLED = b.comment("[Both] true: dragon charge attacks work as in 1.12.2 (speed, a breath blast and a block-breaking charge explosion).",
                         "false: use Ice and Fire's own charge attacks.")
                 .define("enabled", true);
         b.pop();
         b.push("lightning");
-        CLASSIC_WEAPON_LIGHTNING = b.comment("true: chain lightning from lightning dragon weapons, arrows and armor uses the 1.12.2 look and sound.",
-                        "false: use Ice and Fire's own chain lightning look and sound. Damage is the same either way.")
+        CLASSIC_WEAPON_LIGHTNING = b.comment("[RLCraft Modern only] true: chain lightning from lightning dragon weapons, arrows and armor uses the 1.12.2 look and sound.",
+                        "false: use Ice and Fire's own chain lightning look and sound. Damage is the same either way.",
+                        "The official Ice and Fire: Dragons has no chain lightning.")
                 .define("classicWeaponLightning", true);
         b.pop();
         b.comment("Only used with the official Ice and Fire: Dragons.",
-                "Ice and Fire: RLCraft Modern has its own options for these in iceandfire-common.toml.")
+                "With Ice and Fire: RLCraft Modern, change the matching options in iceandfire-common.toml instead.")
                 .push("official");
-        OFFICIAL_ICE_BLAST_DAMAGE = b.comment("Damage multiplier of ice breath blasts (1.12.2 default: 7).")
+        OFFICIAL_ICE_BLAST_DAMAGE = b.comment("[Official only] Damage multiplier of ice breath blasts (1.12.2 default: 7).",
+                        "RLCraft Modern: Ice Dragon Explosion Damage in iceandfire-common.toml")
                 .defineInRange("iceExplosionDamage", 7.0D, 0.0D, 1000.0D);
-        OFFICIAL_LIGHTNING_BLAST_DAMAGE = b.comment("Damage multiplier of lightning breath blasts (1.12.2 default: 7).")
+        OFFICIAL_LIGHTNING_BLAST_DAMAGE = b.comment("[Official only] Damage multiplier of lightning breath blasts (1.12.2 default: 7).",
+                        "RLCraft Modern: Lightning Dragon Explosion Damage in iceandfire-common.toml")
                 .defineInRange("lightningExplosionDamage", 7.0D, 0.0D, 1000.0D);
-        OFFICIAL_CHARGE_BLAST_DAMAGE = b.comment("Damage multiplier of charge explosions (1.12.2 default: 7).")
+        OFFICIAL_CHARGE_BLAST_DAMAGE = b.comment("[Official only] Damage multiplier of charge explosions (1.12.2 default: 7).",
+                        "RLCraft Modern: Dragon Charge Explosion Damage in iceandfire-common.toml")
                 .defineInRange("chargeExplosionDamage", 7.0D, 0.0D, 1000.0D);
-        OFFICIAL_LIGHTNING_KNOCKBACK = b.comment("Whether lightning breath blasts knock entities back.")
+        OFFICIAL_LIGHTNING_KNOCKBACK = b.comment("[Official only] Whether lightning breath blasts knock entities back.",
+                        "RLCraft Modern: Lightning Dragon Knockback in iceandfire-common.toml")
                 .define("lightningKnockback", true);
-        OFFICIAL_BLOCKS_REVERT = b.comment("Whether charred, frozen and crackled blocks turn back over time (when classicBlockRules is true).")
+        OFFICIAL_BLOCKS_REVERT = b.comment("[Official only] Whether charred, frozen and crackled blocks turn back over time (when classicBlockRules is true).",
+                        "RLCraft Modern: Dragon Affected Blocks Revert in iceandfire-common.toml")
                 .define("affectedBlocksRevert", true);
         b.pop();
         SPEC = b.build();
