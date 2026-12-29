@@ -8,6 +8,9 @@ import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforgeInput;
 import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
+import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import lumenraku.classicdragonbreath.compat.IafCompat;
 import lumenraku.classicdragonbreath.config.BreathConfig;
 import lumenraku.classicdragonbreath.entity.DragonBreathProjectile;
@@ -28,21 +31,18 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.ForgeEventFactory;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-
 /**
  * Port of the FireExplosion / IceExplosion / LightningExplosion from 1.12.2 RLCraft (Ice and Fire 2.2.9).
  * Turns blocks into charred, frozen or crackled ones instead of breaking them.
  */
 public final class ClassicDragonExplosion {
+    private static final float UNKNOWN = -1.0F;
+
     private ClassicDragonExplosion() {
     }
 
-    /** visited: positions the rays passed through. affected: positions they still had power to change. */
-    public record Blast(Set<BlockPos> visited, Set<BlockPos> affected) {
+    /** solid: non-air blocks the rays reached. affected: positions they still had power to change, air included. Both hold BlockPos.asLong values. */
+    public record Blast(LongOpenHashSet solid, LongOpenHashSet affected) {
     }
 
     public static void explode(ServerLevel level, EntityDragonBase dragon, BreathElement element, Vec3 center, float power) {
@@ -55,9 +55,9 @@ public final class ClassicDragonExplosion {
         }
         Blast blast = collectBlocks(level, dragon, center, power);
 
-        // Dragon forges heat up regardless of griefing, as in 1.12.
-        for (BlockPos pos : blast.visited()) {
-            if (level.getBlockEntity(pos) instanceof TileEntityDragonforgeInput forge) {
+        // Dragon forges heat up regardless of griefing, as in 1.12.2.
+        for (LongIterator it = blast.solid().iterator(); it.hasNext(); ) {
+            if (level.getBlockEntity(BlockPos.of(it.nextLong())) instanceof TileEntityDragonforgeInput forge) {
                 IafCompat.get().heatForge(forge, element);
             }
         }
@@ -65,7 +65,8 @@ public final class ClassicDragonExplosion {
         boolean canChange = ForgeEventFactory.getMobGriefingEvent(level, dragon) && DragonUtils.canGrief(dragon);
         RandomSource random = level.getRandom();
         FloatArrayList particles = new FloatArrayList();
-        for (BlockPos pos : blast.affected()) {
+        for (LongIterator it = blast.affected().iterator(); it.hasNext(); ) {
+            BlockPos pos = BlockPos.of(it.nextLong());
             if (random.nextFloat() > 0.95F) {
                 // 1.12: starts at a random spot in the block and flies outward.
                 double x = pos.getX() + random.nextFloat();
@@ -98,7 +99,8 @@ public final class ClassicDragonExplosion {
         }
 
         if (canChange && element != BreathElement.LIGHTNING) {
-            for (BlockPos pos : blast.affected()) {
+            for (LongIterator it = blast.affected().iterator(); it.hasNext(); ) {
+                BlockPos pos = BlockPos.of(it.nextLong());
                 if (random.nextInt(3) == 0 && level.getBlockState(pos).isAir()
                         && level.getBlockState(pos.below()).isCollisionShapeFullBlock(level, pos.below())) {
                     if (element == BreathElement.FIRE) {
@@ -118,9 +120,10 @@ public final class ClassicDragonExplosion {
      */
     public static Blast collectBlocks(Level level, Entity exploder, Vec3 center, float power) {
         RandomSource random = level.getRandom();
-        Set<BlockPos> visited = new HashSet<>();
-        Set<BlockPos> affected = new HashSet<>();
-        Map<BlockPos, Float> resistanceMap = new HashMap<>();
+        LongOpenHashSet solid = new LongOpenHashSet();
+        LongOpenHashSet affected = new LongOpenHashSet();
+        Long2FloatOpenHashMap resistances = new Long2FloatOpenHashMap();
+        resistances.defaultReturnValue(UNKNOWN);
         BlockPos.MutableBlockPos mutPos = new BlockPos.MutableBlockPos();
 
         for (int j = 0; j < 16; ++j) {
@@ -141,34 +144,42 @@ public final class ClassicDragonExplosion {
                     double y = center.y;
                     double z = center.z;
 
+                    // A step is only 0.3 blocks, so a ray stays in the same block for several steps. Look it up once per block.
+                    long last = Long.MIN_VALUE;
+                    float resistance = 0.0F;
+                    boolean checked = false;
+
                     for (; f > 0.0F; f -= 0.22500001F) {
                         mutPos.set(x, y, z);
-                        if (!level.isInWorldBounds(mutPos)) {
-                            break;
-                        }
-                        BlockPos immut = mutPos.immutable();
-                        visited.add(immut);
-
-                        Float resistance = resistanceMap.get(immut);
-                        if (resistance == null) {
-                            BlockState state = level.getBlockState(immut);
-                            if (state.isAir()) {
-                                resistance = 0.0F;
-                            } else {
-                                float r = Math.max(state.getExplosionResistance(level, immut, null),
-                                        state.getFluidState().getExplosionResistance(level, immut, null));
-                                resistance = (r + 0.3F) * 0.3F;
+                        long key = mutPos.asLong();
+                        if (key != last) {
+                            if (!level.isInWorldBounds(mutPos)) {
+                                break;
                             }
-                            resistanceMap.put(immut, resistance);
+                            last = key;
+                            checked = false;
+                            resistance = resistances.get(key);
+                            if (resistance == UNKNOWN) {
+                                BlockState state = level.getBlockState(mutPos);
+                                if (state.isAir()) {
+                                    resistance = 0.0F;
+                                } else {
+                                    solid.add(key);
+                                    float r = Math.max(state.getExplosionResistance(level, mutPos, null),
+                                            state.getFluidState().getExplosionResistance(level, mutPos, null));
+                                    resistance = (r + 0.3F) * 0.3F;
+                                }
+                                resistances.put(key, resistance);
+                            }
                         }
                         f -= resistance;
                         if (f <= 0.0F) {
                             break;
                         }
-                        if (!affected.contains(immut)) {
-                            BlockState state = level.getBlockState(immut);
-                            if (state.canEntityDestroy(level, immut, exploder)) {
-                                affected.add(immut);
+                        if (!checked) {
+                            checked = true;
+                            if (!affected.contains(key) && level.getBlockState(mutPos).canEntityDestroy(level, mutPos, exploder)) {
+                                affected.add(key);
                             }
                         }
                         x += d0 * 0.30000001192092896D;
@@ -178,7 +189,7 @@ public final class ClassicDragonExplosion {
                 }
             }
         }
-        return new Blast(visited, affected);
+        return new Blast(solid, affected);
     }
 
     /**

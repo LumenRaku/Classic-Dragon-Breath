@@ -31,7 +31,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
     /** Skips mixins for classes the installed Ice and Fire does not have, such as chain lightning. */
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return IafVariant.hasIafClass(targetClassName);
+        return !targetClassName.startsWith("com.github.alexthe666.iceandfire.") || IafVariant.hasIafClass(targetClassName);
     }
 
     @Override
@@ -74,6 +74,9 @@ public class MixinPlugin implements IMixinConfigPlugin {
         }
         if (targetClassName.endsWith("EntityDragonBase")) {
             return List.of("tryScorchTarget@cdb$redirectScorchBreath", "tryScorchTarget@cdb$redirectBreathSound");
+        }
+        if (targetClassName.endsWith("ParticleRenderType$5")) {
+            return List.of("begin|m_6505_@cdb$openBatches", "end|m_6294_@cdb$flushBatches");
         }
         boolean ice = targetClassName.endsWith("EntityIceDragon");
         String attack = ice ? "shootIceAtMob" : "shootFireAtMob";

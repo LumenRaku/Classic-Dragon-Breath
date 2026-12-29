@@ -1,22 +1,19 @@
 package lumenraku.classicdragonbreath.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * A particle drawn with its own texture, like Ice and Fire's particles, instead of the particle atlas.
  * Shape, size and light come from the vanilla SingleQuadParticle.
+ * ParticleBatches draws particles with the same texture together.
  */
 public abstract class StandaloneTextureParticle extends SingleQuadParticle {
     private final ResourceLocation texture;
@@ -34,22 +31,18 @@ public abstract class StandaloneTextureParticle extends SingleQuadParticle {
 
     @Override
     public void render(@NotNull VertexConsumer ignored, @NotNull Camera camera, float partialTicks) {
-        if (translucent) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-        } else {
-            RenderSystem.disableBlend();
-        }
-        RenderSystem.depthMask(true);
-        RenderSystem.setShader(GameRenderer::getParticleShader);
-        RenderSystem.setShaderTexture(0, texture);
         // A resource pack may replace the texture with an animation strip, so only draw the current frame.
         strip = TextureStrips.get(texture);
         frameTick = level.getGameTime();
-        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-        super.render(buffer, camera, partialTicks);
-        Tesselator.getInstance().end();
+        BufferBuilder batch = ParticleBatches.buffer(texture, translucent);
+        if (batch != null) {
+            super.render(batch, camera, partialTicks);
+            return;
+        }
+        BufferBuilder single = Tesselator.getInstance().getBuilder();
+        ParticleBatches.begin(single);
+        super.render(single, camera, partialTicks);
+        ParticleBatches.draw(single, texture, translucent);
     }
 
     @Override

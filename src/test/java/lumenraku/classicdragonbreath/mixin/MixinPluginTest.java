@@ -9,6 +9,7 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MixinPluginTest {
     private static MethodNode method(String name, String calls) {
@@ -52,6 +53,13 @@ class MixinPluginTest {
                         "shootFireAtMob@cdb$redirectBreathSound", "riderShootFire@cdb$redirectBreathSound",
                         "shootFireAtMob@cdb$redirectChargeTick", "riderShootFire@cdb$redirectChargeTick"),
                 MixinPlugin.expectedMethods("com.github.alexthe666.iceandfire.entity.EntityLightningDragon"));
+    }
+
+    @Test
+    void minecraftClassesAreNotSkippedAsMissingIceAndFireClasses() {
+        String particleType = "net.minecraft.client.particle.ParticleRenderType$5";
+        assertTrue(new MixinPlugin().shouldApplyMixin(particleType, "ParticleBatchMixin"));
+        assertEquals(List.of("begin|m_6505_@cdb$openBatches", "end|m_6294_@cdb$flushBatches"), MixinPlugin.expectedMethods(particleType));
     }
 
     @Test
