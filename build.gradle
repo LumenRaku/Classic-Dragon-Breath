@@ -49,6 +49,8 @@ minecraft {
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     doFirst {
         delete file("${gameTestDir}/world")
+        // Start from default settings, so values left by an earlier run do not affect the tests.
+        delete file("${gameTestDir}/config/${mod_id}-common.toml")
         // Tests need a flat world, or they would run inside stone.
         def props = file("${gameTestDir}/server.properties")
         props.parentFile.mkdirs()
@@ -91,6 +93,11 @@ dependencies {
     implementation fg.deobf("curse.maven:citadel-331936:${citadel_file_id}")
     // Ice and Fire loads Curios classes in its constructor, so development runs need Curios.
     runtimeOnly fg.deobf("curse.maven:curios-309927:${curios_file_id}")
+
+    // -Papothecary: tests the Shocked effect. Save the Apothecary jar as libs/apothecary-1.6.1.1.jar first; it is not included.
+    if (project.hasProperty('apothecary')) {
+        runtimeOnly fg.deobf('local:apothecary:1.6.1.1')
+    }
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

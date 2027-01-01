@@ -37,11 +37,11 @@ public interface IafCompat {
     /** Lets the dragon pick a new attack after a kill. */
     void chooseNextAttack(EntityDragonBase dragon);
 
-    /** Whether worn armor blocks the freeze, knockback or paralysis of this element. */
+    /** Whether worn armor blocks the freeze, knockback or shock of this element. */
     boolean resistsEffect(LivingEntity living, BreathElement element);
 
-    /** Knockback and paralysis from a lightning blast. */
-    void shock(LivingEntity living, EntityDragonBase dragon);
+    /** Knocks back an entity hit by a lightning blast. */
+    void knockBack(LivingEntity living, EntityDragonBase dragon);
 
     /** Damage of a direct hit with a fire charge. */
     float chargeHitDamage(EntityDragonCharge charge, int stage);

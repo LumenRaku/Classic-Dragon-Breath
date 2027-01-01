@@ -52,7 +52,7 @@ public class OfficialGameTests {
         if (IafTestSupport.official()) {
             EntityDragonBase dragon = BreathGameTests.stageFourDragon(h, IafEntityRegistry.LIGHTNING_DRAGON.get(), new BlockPos(1, 7, 1));
             Zombie zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(10, 2, 10));
-            IafCompat.get().shock(zombie, dragon);
+            IafCompat.get().knockBack(zombie, dragon);
             h.assertTrue(zombie.getDeltaMovement().x > 0 && zombie.getDeltaMovement().z > 0,
                     "Not pushed away from the dragon: " + zombie.getDeltaMovement());
         }

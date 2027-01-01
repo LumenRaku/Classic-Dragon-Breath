@@ -15,6 +15,8 @@ public final class BreathConfig {
     public static final ForgeConfigSpec.EnumValue<BreathRenderStyle> RENDER_STYLE;
     public static final ForgeConfigSpec.BooleanValue BLAST_HURTS_ENTITIES;
     public static final ForgeConfigSpec.BooleanValue CLASSIC_BLOCK_RULES;
+    public static final ForgeConfigSpec.BooleanValue LIGHTNING_SHOCK;
+    public static final ForgeConfigSpec.IntValue LIGHTNING_SHOCK_TICKS;
     public static final ForgeConfigSpec.BooleanValue CHARGE_ENABLED;
     public static final ForgeConfigSpec.BooleanValue CLASSIC_WEAPON_LIGHTNING;
 
@@ -61,6 +63,13 @@ public final class BreathConfig {
                         "fire and lightning remove water, lightning also turns sand into fulgurite, with RLCraft Modern only).",
                         "false: Ice and Fire 1.20 rules (only basic stones, logs and planks change; flowers, crops and snow layers are removed).")
                 .define("classicBlockRules", true);
+        LIGHTNING_SHOCK = b.comment("[Both] true: lightning breath blasts apply the Shocked effect (slower movement) when the Apothecary mod is installed.",
+                        "Without Apothecary this does nothing. Needs blastHurtsEntities = true.",
+                        "How much it slows is set by Shocked_Speed_Decrease in apothecary-common.toml.",
+                        "This replaces the Lycanites Mobs paralysis, so the Lightning Dragon Paralysis options of RLCraft Modern do not affect classic breath.")
+                .define("lightningShock", true);
+        LIGHTNING_SHOCK_TICKS = b.comment("[Both] Duration of the Shocked effect in ticks (20 ticks = 1 second). Every new hit restarts it.")
+                .defineInRange("lightningShockTicks", 10, 1, 1200);
         b.pop();
         b.push("charge");
         CHARGE_ENABLED = b.comment("[Both] true: dragon charge attacks work as in 1.12.2 (speed, a breath blast and a block-breaking charge explosion).",

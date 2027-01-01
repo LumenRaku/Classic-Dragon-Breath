@@ -58,7 +58,7 @@ final class OfficialCompat implements IafCompat {
     }
 
     @Override
-    public void shock(LivingEntity living, EntityDragonBase dragon) {
+    public void knockBack(LivingEntity living, EntityDragonBase dragon) {
         if (BreathConfig.OFFICIAL_LIGHTNING_KNOCKBACK.get()) {
             living.knockback(0.3D, dragon.getX() - living.getX(), dragon.getZ() - living.getZ());
         }

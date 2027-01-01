@@ -7,7 +7,6 @@ import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import com.github.alexthe666.iceandfire.entity.EntityDragonCharge;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforgeInput;
 import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
-import com.github.alexthe666.iceandfire.integration.LycanitesCompat;
 import com.github.alexthe666.iceandfire.item.blooded.BloodedDragonType;
 import com.github.alexthe666.iceandfire.item.blooded.ItemBloodedArmor;
 import lumenraku.classicdragonbreath.breath.BreathElement;
@@ -70,12 +69,9 @@ final class RlcraftCompat implements IafCompat {
     }
 
     @Override
-    public void shock(LivingEntity living, EntityDragonBase dragon) {
+    public void knockBack(LivingEntity living, EntityDragonBase dragon) {
         if (IafConfig.lightningDragonKnockback) {
             living.knockback(0.3D, dragon.getX() - living.getX(), dragon.getZ() - living.getZ());
-        }
-        if (IafConfig.lightningDragonParalysis) {
-            LycanitesCompat.applyParalysis(living, IafConfig.lightningDragonParalysisTicks);
         }
     }
 

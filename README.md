@@ -48,11 +48,14 @@ The jar is `build/libs/classicdragonbreath-<version>.jar`.
 `runGameTestServer` uses RLCraft Modern. To run the same tests on the official mod, save
 `iceandfire-2.1.13-1.20.1-beta-5.jar` as `libs/iceandfire-official-2.1.13-beta-5.jar` and add `-Piaf=official`.
 
+To test the Shocked effect as well, save the [Apothecary](https://www.curseforge.com/minecraft/mc-mods/apothecary-potion-expansion) jar
+as `libs/apothecary-1.6.1.1.jar` and add `-Papothecary`.
+
 ## Code layout
 
 - `breath/`: breath, charge and explosion logic
 - `client/`: particles and lightning rendering
-- `compat/`: differences between the two Ice and Fire versions, and Dragon Fix support
+- `compat/`: differences between the two Ice and Fire versions, Dragon Fix and Apothecary support
 - `mixin/`: hooks into Ice and Fire
 - `test/`: in-game tests, not included in the release jar
 

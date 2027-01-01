@@ -11,6 +11,7 @@ import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import lumenraku.classicdragonbreath.compat.ApothecaryShock;
 import lumenraku.classicdragonbreath.compat.IafCompat;
 import lumenraku.classicdragonbreath.config.BreathConfig;
 import lumenraku.classicdragonbreath.entity.DragonBreathProjectile;
@@ -194,8 +195,8 @@ public final class ClassicDragonExplosion {
 
     /**
      * Entity part of the 1.12.2 Ice/LightningExplosion. Skips allies and the dragon's passengers.
-     * Deals 1/6 damage to the owner and their pets and 1/3 to others. Ice freezes for 10 seconds,
-     * lightning knocks back and also paralyzes if Lycanites Mobs is installed.
+     * Deals 1/6 damage to the owner and their pets and 1/3 to others. Ice freezes for 10 seconds, lightning knocks back.
+     * Applies the Apothecary Shocked effect instead of the 1.12.2 Lycanites paralysis, if that mod is installed.
      */
     private static void hurtEntities(ServerLevel level, EntityDragonBase dragon, BreathElement element, Vec3 center, float power) {
         float radius = power * 2.0F;
@@ -223,7 +224,8 @@ public final class ClassicDragonExplosion {
         if (element == BreathElement.ICE) {
             EntityDataProvider.getCapability(living).ifPresent(data -> data.frozenData.setFrozen(living, 200));
         } else if (element == BreathElement.LIGHTNING) {
-            IafCompat.get().shock(living, dragon);
+            IafCompat.get().knockBack(living, dragon);
+            ApothecaryShock.apply(living, dragon);
         }
     }
 
